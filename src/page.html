@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#072251">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="红中麻将">
+<title>红中麻将 · 深海奇遇</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='7' y='2' width='50' height='60' rx='10' fill='%23f7fff5'/%3E%3Cpath d='M16 20h32v19H16zM32 9v44' fill='none' stroke='%23c22228' stroke-width='6'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="scene" aria-hidden="true"></div>
+<main id="game" aria-label="红中麻将牌桌">
+  <div id="rays"></div><div id="aura" aria-hidden="true"></div>
+  <header>
+    <button class="brand" data-do="rules" aria-label="红中麻将，查看玩法">
+      <span class="logo"></span>
+      <span class="brandtext"><strong>红中麻将</strong><small id="info"></small></span>
+    </button>
+    <nav>
+      <button id="joinGame" class="tool wide" data-do="friends"><i data-icon="group"></i><span id="friendLabel">好友局</span></button>
+      <button class="tool wide odds" data-do="odds" aria-label="赔率与进张分析"><i data-icon="chart"></i>赔率</button>
+      <div id="voiceDock" hidden>
+        <button type="button" class="talk-toggle" data-call="toggle" aria-label="开麦聊天"><i data-icon="mic"></i><span>开麦</span></button>
+        <button type="button" class="hang" data-call="end" aria-label="退出语音" title="退出语音" hidden><i data-icon="hang"></i></button>
+      </div>
+      <button class="tool chat-entry" id="chatEntry" aria-label="同桌聊天" title="同桌聊天" hidden><i data-icon="bubble"></i></button>
+      <button class="tool" id="sound" title="牌桌音效" data-do="sound"></button>
+      <button class="tool" aria-label="设置" title="设置" data-do="settings"><i data-icon="gear"></i></button>
+    </nav>
+  </header>
+  <div id="opponents"></div>
+  <div id="compass" role="img"></div>
+  <div id="rivers" aria-label="牌河"></div>
+  <button id="status" data-do="odds" aria-live="polite"></button>
+  <div id="tray"></div>
+  <button id="self" data-do="history" aria-label="我的积分与战绩"></button>
+  <div id="actions"></div>
+  <div id="hand" aria-label="我的手牌"></div>
+  <div id="flash" role="status"></div>
+</main>
+<div id="veil" hidden><section id="modal" role="dialog" aria-modal="true" aria-label="牌局详情"></section></div>
+<div id="voiceAlert" role="status" hidden></div>
+<button id="chatToast" aria-live="polite" hidden></button>
+<div id="talkSheet" hidden>
+  <section id="talk" role="dialog" aria-modal="true" aria-labelledby="talkTitle">
+    <div class="talk-head">
+      <div><strong id="talkTitle">同桌聊天</strong><small id="talkInfo">仅本桌可见</small></div>
+      <button id="turnTip" hidden></button>
+      <button id="talkBack" aria-label="关闭聊天"><i data-icon="close"></i></button>
+    </div>
+    <div id="talkList" role="log" aria-label="同桌消息" aria-live="polite"></div>
+    <div id="talkStatus" role="status" hidden></div>
+    <div id="quickSay"><button>搞快点嘛</button><button>巴适得很</button><button>手气不错哟</button><button>等我哈</button><button>再来一把</button></div>
+    <form id="talkForm" autocomplete="off">
+      <button id="talkMode" type="button" aria-label="切换为语音留言" title="切换为语音留言"><i data-icon="wave"></i></button>
+      <input id="talkText" type="text" placeholder="和牌友说两句…" enterkeyhint="send" aria-label="输入消息" maxlength="80">
+      <button id="holdMic" type="button" hidden>按住说话</button>
+      <button id="sendText" type="submit" disabled>发送</button>
+    </form>
+    <small id="micHint" hidden>最长 10 秒 · 松开发送，上滑取消</small>
+  </section>
+</div>
+<script>/*JS*/</script>
+</body>
+</html>

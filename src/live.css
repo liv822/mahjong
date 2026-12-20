@@ -1,0 +1,109 @@
+/* Real-time voice matches the table's two control surfaces. */
+#voiceDock,.voice-bar,.talk-toggle,.hang,.call-emblem,.mic-badge,.bot-mark,.call-wave{display:flex;align-items:center;justify-content:center}
+#voiceDock{height:var(--tool);font-size:clamp(12px,calc(var(--tool)*.36),20px);gap:5rem}
+.talk-toggle,.hang{min-height:40px;border:1px solid #a8e9ff8c;box-shadow:inset 0 1px 2px #defaff8c,0 3px 6px #071f534d;color:#edffff;white-space:nowrap;border-radius:60px;gap:.25em;font-weight:700;line-height:1.1;padding:0 .92em;background:linear-gradient(155deg,#2d91d6,#174696)}
+.talk-toggle .ic{font-size:1.34em;stroke-width:2.05}
+.hang{border:1px solid #ffcfc38f;background:linear-gradient(160deg,#ff8671,#ec385b);color:white;width:40px;flex-shrink:0;padding:0}
+.hang .ic{font-size:1.42em}
+#voiceDock button{height:100%;min-height:0}
+#voiceDock .hang{width:var(--tool)}
+#voiceDock .talk-toggle{padding:0 .78em;background:linear-gradient(155deg,#196996e6,#104f93ec);border-color:#88efee9e;color:#ddffff}
+#voiceDock .hang .ic{font-size:1.26em}
+#voiceDock[data-state=on] .talk-toggle,.voice-bar[data-state=off] .talk-toggle,.voice-bar[data-state=muted] .talk-toggle{
+  background:linear-gradient(170deg,#b8fff4,#52edd8 64%,#28cfc9);color:#04435a;border-color:#cefff1;box-shadow:inset 0 2px 3px #e6fff5ab,0 2px #078a9c,0 4px 10px #00173946
+}
+#voiceDock[data-state=muted] .talk-toggle,#voiceDock[data-state=permit] .talk-toggle{background:linear-gradient(145deg,#133968,#08204cd6);color:#f4ddc0;border-color:#e1d9ac9c}
+#voiceDock.speaking-now .talk-toggle{box-shadow:0 0 0 3rem #76fdd845,0 0 15rem #1bffd96b}
+.portrait #voiceDock{position:absolute;left:1rem;top:64rem;height:37rem;font-size:14rem;gap:5rem}
+.portrait #voiceDock .talk-toggle{padding:0 9rem}
+.portrait #voiceDock .hang{width:37rem}
+.portrait #voiceDock[data-state=on] .talk-toggle,.portrait #voiceDock[data-state=muted] .talk-toggle{padding:0 7rem;gap:2rem}
+.portrait #voiceDock .talk-toggle .ic{font-size:18rem}
+.portrait #voiceDock[data-state=off] .talk-toggle{min-width:82rem}
+.call-wave{height:1.12em;gap:.11em;font-size:1.14em}
+.call-wave i{background:currentColor;width:.13em;height:35%;border-radius:2px}
+.call-wave i:nth-child(2){height:74%;animation-delay:-.36s}
+.call-wave i:nth-child(3){height:100%;animation-delay:-.2s}
+.call-wave i:nth-child(4){height:60%;animation-delay:-.47s}
+.call-wave i:nth-child(5){height:38%;animation-delay:-.13s}
+.call-emblem{font-size:1.1em;flex:0 0 2em;height:2em;background:linear-gradient(148deg,#0e6aa0,#095493);color:#87fff0;box-shadow:inset 0 0 0 1px #83e2ff5c;border-radius:50%}
+.voice-bar{color:white;gap:10px;padding:10px 11px;line-height:1.3;font-size:14px;background:linear-gradient(110deg,#07548c90,#051b5163);border-radius:17px;border:1px solid #76cded4a}
+.call-desc{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.call-desc b{font-size:15px}
+.call-desc small{font-size:12px;color:#c9ebff}
+#talk .voice-bar{margin:12px 13px 0}
+.voice-bar[data-state=on] .call-emblem{background:#42edd1;color:#084469}
+#voiceAlert{position:fixed;z-index:60;pointer-events:none;left:50%;transform:translateX(-50%);top:calc(15px + env(safe-area-inset-top));border:1px solid #7edbe988;background:#031746f5;text-align:center;border-radius:20px;box-shadow:0 4px 23px #011d46a3;max-width:min(92vw,390px);width:max-content;padding:10px 17px;color:#e6ffff;font-size:14px}
+[data-chair].speaking-now{box-shadow:0 0 0 .055em #65ffcf,0 0 .36em #4affc2,0 0 0 .13em #4ef0cd38}
+.mic-badge,.bot-mark{position:absolute;left:-.29em;top:-.23em;border-radius:50%;width:1.48em;height:1.48em;font-size:max(10px,.27em);box-shadow:0 1px 4px #00173bb0,0 0 0 1px #062864;z-index:1}
+.bot-mark{background:linear-gradient(#6bbefb,#3572b6);color:white}
+.mic-badge{background:linear-gradient(#a6ffe7,#2cdfc9);color:#053e56}
+.mic-badge .ic,.bot-mark .ic{stroke-width:2.1}
+.mic-badge .ic:nth-child(2),.mic-badge .call-wave,.silent-mic .mic-badge .ic:first-child,.speaking-now .mic-badge .ic:first-child{display:none}
+.silent-mic .mic-badge{background:#08275a;color:#e6f3ff;box-shadow:0 0 0 1px #99d9fa}
+.silent-mic .mic-badge .ic:nth-child(2),.speaking-now .mic-badge .call-wave{display:flex}
+.speaking-now .mic-badge .call-wave{font-size:.86em}
+.speaking-now .call-wave i{animation-name:level;animation-duration:.49s;animation-iteration-count:infinite;animation-direction:alternate}
+@keyframes level{from{transform:scaleY(.28)}to{transform:scaleY(1.1)}}
+#modal .start-now{margin:.72em auto 0}
+#modal .start-now+.qrbox,#modal .voice-bar+.qrbox{margin-top:1em}
+#modal .content:has(.voice-bar) .friends-grid{margin:.88em auto}
+#modal .content:has(.voice-bar) .qrbox{width:min(42vw,164px,23vh)}
+#modal .content:has(.voice-bar) .room-foot{margin-top:.84em;padding-top:.5em}
+#modal .content:has(.voice-bar){padding-top:.86em;padding-bottom:1em}
+#modal .content:has(.voice-bar) .actions{margin-top:.76em}
+#modal .content:has(.voice-bar) .scan{margin-top:.46em}
+#modal .content:has(.voice-bar) .mate small{font-size:max(.76em,12px)}
+@media(max-width:375px){
+ .voice-bar{gap:7px;padding:8px}
+ .voice-bar .talk-toggle{padding:0 10px}
+ .voice-bar[data-state=muted] .call-emblem,.voice-bar[data-state=on] .call-emblem{display:none}
+ #talk .voice-bar{margin:9px 10px 0}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #voiceDock{height:32px}
+ #voiceDock .hang{width:32px}
+ #voiceDock .talk-toggle{padding:0 .53em}
+ .social nav{gap:6px}
+ #modal .content:has(.qrbox) .qrbox{width:min(160px,24vw);margin:0 auto;grid-row:1/6}
+ #modal .content:has(.qrbox)>.scan{grid-row:6}
+ #modal .content:has(.voice-bar) .friends-grid{margin:.48em auto}
+ #modal .content:has(.voice-bar) .room-foot{margin-top:.45em}
+ .voice-bar{gap:7px;padding:5px 9px;border-radius:12px}
+ .voice-bar button{min-height:34px}
+ .voice-bar .hang{width:34px}
+ .talk-head{min-height:43px}
+ #talk .voice-bar{margin:6px 10px 0}
+ #talk .voice-bar .call-desc{flex-direction:row;align-items:center;gap:9px}
+ #talk .call-emblem{display:none}
+}
+@media(max-width:730px) and (orientation:landscape){
+ .social nav{gap:4px}
+ .social .tool.wide{padding:0 7px}
+ .social #joinGame i,.social .odds i{display:none}
+ #voiceDock .talk-toggle{gap:0}
+ #voiceDock .talk-toggle span{display:none}
+ #voiceDock .talk-toggle{width:32px;padding:0}
+ .social #voiceDock .ic{font-size:18px}
+}
+@media(max-height:280px){#talk .voice-bar,#talk #quickSay{display:none}}
+@media(prefers-reduced-motion:reduce){.speaking-now .call-wave i{animation:none}}
+.portrait #voiceDock:is([data-state=on],[data-state=muted]) .talk-toggle{font-size:13rem;padding:0 6rem}
+#voiceDock.tight .talk-toggle span{display:none}
+#voiceDock.tight .talk-toggle{width:var(--tool);padding:0;gap:0}
+.portrait #voiceDock.tight .talk-toggle{width:42rem;min-width:0}
+.portrait #voiceDock.tight{gap:8rem}
+@media(max-width:790px) and (orientation:landscape){
+  .social #joinGame i,.social .odds i{display:none}
+  .social nav{gap:5px}
+  .social .wide{padding:0 7px}
+}
+#talkSheet.compact-keyboard .voice-bar,#talkSheet.compact-keyboard #quickSay,#talkSheet.compact-keyboard #talkInfo,#talkSheet.compact-keyboard .no-notes span{display:none}
+#talkSheet.compact-keyboard .talk-head{padding:1px 8px 1px 14px}
+#talkSheet.compact-keyboard #talkForm{padding-top:1px;padding-bottom:6px}
+#talkSheet.compact-keyboard #talkList{padding-top:5px}
+#veil.typing-name{bottom:auto;padding-block:6px}
+#veil.typing-name #modal .crew,#veil.typing-name #modal .entrance h3,#veil.typing-name .actions+.note{display:none}
+#veil.typing-name #modal .entrance .note{margin-bottom:.5em}
+#veil.typing-name #modal .content{padding:.55em 1em .8em}
+#veil.typing-name #modal .mhead{min-height:2.8em}

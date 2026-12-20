@@ -1,0 +1,64 @@
+/* Pop from the speaker's portrait, above the board and the invitation panel. */
+#seatBubbles{position:fixed;inset:0;z-index:28;pointer-events:none}
+#talkSheet:not([hidden])~#seatBubbles{display:none}
+.seat-note{
+  --foam:#c5f5ff;--lip:#f6ffff;--tail:#e4fbff;
+  position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;
+  width:max-content;min-width:3.2em;min-height:2.6em;
+  padding:.5em .88em;border-radius:1.12em;
+  color:#073961;background:linear-gradient(168deg,#fff 0%,var(--lip) 36%,var(--foam));
+  box-shadow:inset 0 1px 1px #fff,inset 0 -1px 2px #20bfee59;
+  filter:drop-shadow(0 2px 0 #118bbfc4) drop-shadow(0 4px 6px #001f5980);
+  font:650 clamp(13px,15rem,16px)/1.4 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  letter-spacing:.01em;touch-action:manipulation;
+  animation:note-bloom .24s cubic-bezier(.19,.97,.29,1.33) both;
+  transition:opacity .2s;
+}
+.seat-note:before{content:"";position:absolute;width:12px;height:14px;pointer-events:none;background:var(--tail);clip-path:polygon(0 50%,100% 0,100% 100%)}
+.seat-note[data-tail=l]{transform-origin:left var(--tip)}
+.seat-note[data-tail=r]{transform-origin:right var(--tip)}
+.seat-note[data-tail=b]{transform-origin:var(--tip) bottom}
+.seat-note[data-tail=t]{transform-origin:var(--tip) top}
+.seat-note[data-tail=l]:before{left:-9px;top:calc(var(--tip) - 7px)}
+.seat-note[data-tail=r]:before{right:-9px;top:calc(var(--tip) - 7px);transform:rotate(180deg)}
+.seat-note[data-tail=b]:before{bottom:-10px;left:calc(var(--tip) - 6px);transform:rotate(-90deg);background:var(--foam)}
+.seat-note[data-tail=t]:before{top:-10px;left:calc(var(--tip) - 6px);transform:rotate(90deg);background:var(--lip)}
+.seat-note.text-note span{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  text-align:start;overflow:hidden;overflow-wrap:anywhere;min-width:0;
+}
+.seat-note.narrow{font-size:13px;padding:.45em .55em}
+.seat-note.voice-note{
+  --foam:#96f7e6;--lip:#ddfff9;--tail:#bcfff0;
+  gap:.52em;color:#005668;white-space:nowrap;padding:.43em .82em .43em .56em;
+}
+.voice-note .voice-key{
+  display:grid;place-items:center;width:1.58em;height:1.58em;flex:none;
+  border-radius:50%;background:linear-gradient(#0eafb9,#00729a);box-shadow:0 1px 1px #fffc;
+}
+.voice-note .voice-key:before{
+  content:"";width:.62em;height:.77em;margin-left:.15em;
+  background:#fff;clip-path:polygon(0 0,100% 50%,0 100%);
+}
+.voice-note.speaking .voice-key:before{clip-path:none;width:.57em;height:.57em;border-radius:.08em;margin:0}
+.voice-note .voice-bars{display:flex;gap:2px;align-items:center;height:1.37em}
+.voice-bars i{display:block;width:.19em;min-width:2px;height:.47em;border-radius:1em;background:#047f8c}
+.voice-bars i:nth-child(2){height:.94em;animation-delay:-.31s}
+.voice-bars i:nth-child(3){height:1.31em;animation-delay:-.18s}
+.voice-bars i:nth-child(4){height:.76em;animation-delay:-.09s}
+.voice-bars i:nth-child(5){animation-delay:-.24s}
+.voice-note.speaking .voice-bars i{animation-name:note-wave;animation-duration:.4s;animation-iteration-count:infinite;animation-direction:alternate}
+.voice-note.narrow{padding:.4em .55em;gap:.42em}
+.voice-note.narrow .voice-bars{display:none}
+.seat-note.closing{pointer-events:none;animation:note-away .2s ease-in both}
+@keyframes note-bloom{from{opacity:0;transform:scale(.58)}to{opacity:1;transform:scale(1)}}
+@keyframes note-away{to{opacity:0;transform:scale(.92)}}
+@keyframes note-wave{to{transform:scaleY(.36)}}
+@media(prefers-reduced-motion:reduce){
+  .seat-note,.voice-note.speaking .voice-bars i,.seat-note.closing{animation:none}
+  .seat-note.closing{opacity:0}
+}
+
+.room-top,.seat-2 .who{transition:opacity .14s}
+.room-top.under-note,.seat-2 .who.under-note{opacity:0;transition-duration:0s}
+@media(prefers-reduced-motion:reduce){.room-top,.seat-2 .who{transition:none}}
