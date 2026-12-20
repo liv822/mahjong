@@ -1,24 +1,16 @@
 import { spawnSync } from "node:child_process";
 
-const isCloudflareBuild = process.env.CF_PAGES === "1";
-const branch = process.env.CF_PAGES_BRANCH;
+const isCloudflareBuild = process.env.WORKERS_CI === "1";
+const branch = process.env.WORKERS_CI_BRANCH;
 
 if (!isCloudflareBuild) {
-  console.log("[d1] 非 Cloudflare Pages 构建，跳过远端数据库迁移。");
+  console.log("[d1] 非 Cloudflare Workers 构建，跳过远端数据库迁移。");
   process.exit(0);
 }
 
 if (branch !== "main") {
   console.error(`[d1] 预览分支 ${branch || "(未知)"} 不应迁移生产 D1。`);
-  console.error("[d1] 请在 Pages 项目设置中将 Preview branch control 设为 None。");
-  process.exit(1);
-}
-
-const missing = ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"].filter(
-  (name) => !process.env[name]?.trim(),
-);
-if (missing.length) {
-  console.error(`[d1] 缺少 Cloudflare Pages 生产环境变量：${missing.join(", ")}`);
+  console.error("[d1] 请在 Worker 的 Settings → Build → Branch control 关闭 Enable Preview Builds。");
   process.exit(1);
 }
 

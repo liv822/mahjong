@@ -8,13 +8,14 @@
   },
   "scripts": {
     "build": "node scripts/compose.cjs index.html && bash scripts/build.sh && node scripts/validate-artifact.mjs",
-    "build:pages": "node scripts/pages.cjs && node scripts/validate-pages.mjs",
-    "build:cloudflare": "npm run check:cloudflare && npm run build && npm test && npm run build:pages && node scripts/migrate-pages.mjs",
+    "build:site": "node scripts/worker-site.cjs && node scripts/validate-workers.mjs",
+    "build:cloudflare": "npm run check:cloudflare && npm run build && npm test && npm run build:site",
+    "deploy:cloudflare": "node scripts/migrate-workers.mjs && wrangler deploy",
     "check:cloudflare": "node scripts/check-cloudflare-config.mjs",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
-    "pages:dev": "wrangler pages dev pages-dist",
-    "pages:deploy": "wrangler pages deploy pages-dist",
+    "workers:dev": "wrangler dev",
+    "workers:deploy": "wrangler deploy",
     "test": "node src/rules.test.js && node src/sim-test.js 1000 && node room-test.mjs 100 && node chat-test.mjs && node mic-test.mjs && node relay-test.mjs && node relay-network.mjs"
   },
   "devDependencies": {

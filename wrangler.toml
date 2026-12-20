@@ -1,7 +1,12 @@
-# Cloudflare Pages 项目名称。如果该名称已被占用，同时修改这里和创建项目时使用的名称。
+# Cloudflare Workers 项目名称；必须与 Cloudflare 控制台里的 Worker 名称一致。
 name = "liv822-hongzhong-mahjong"
-pages_build_output_dir = "pages-dist"
+main = "worker-dist/_worker.js"
 compatibility_date = "2026-12-20"
+
+[assets]
+directory = "worker-dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
 
 [[d1_databases]]
 binding = "DB"
