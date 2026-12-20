@@ -5,7 +5,7 @@ compatibility_date = "2026-12-20"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "liv822-hongzhong-mahjong-db"
+database_name = "hongzhong-mahjong"
 # Cloudflare D1 数据库详情页的 Database ID。
 database_id = "80f26d26-cd3f-4a2b-b4c3-0d1249a12208"
 migrations_dir = "drizzle"

@@ -57,13 +57,13 @@ Wrangler 默认监听 http://localhost:8788/，数据写入已忽略的 `.wrangl
 | 资源 | 默认名称 |
 | --- | --- |
 | Cloudflare Pages 项目 | `liv822-hongzhong-mahjong` |
-| D1 数据库 | `liv822-hongzhong-mahjong-db` |
+| D1 数据库 | `hongzhong-mahjong` |
 
 ### 一次性配置
 
 1. **创建 D1，并填写 ID**
 
-   打开 [D1 SQL database](https://dash.cloudflare.com/?to=/:account/workers/d1) → **Create database**，名称填 `liv822-hongzhong-mahjong-db`，位置提示可选 Asia Pacific。打开数据库详情，复制 **Database ID**，把 [wrangler.toml](wrangler.toml) 里的全零 UUID 替换为这个 ID 并提交到 GitHub。也可以在本地执行 `npx wrangler d1 create liv822-hongzhong-mahjong-db --location apac` 创建。
+   D1 数据库名为 `hongzhong-mahjong`，已在 [wrangler.toml](wrangler.toml) 中配置 Database ID。如果重建数据库，在 [D1 SQL database](https://dash.cloudflare.com/?to=/:account/workers/d1) → **Create database** 创建同名数据库，复制 **Database ID** 替换 `wrangler.toml` 中的值并提交。也可以在本地执行 `npx wrangler d1 create hongzhong-mahjong --location apac` 创建。
 
 2. **连接 GitHub 仓库**
 
@@ -125,7 +125,7 @@ Cloudflare Pages 的新构建会自动应用远端尚未执行的迁移，成功
 数据库迁移是前向的，代码回滚不会自动回滚 D1。因此迁移应先做向后兼容的扩张（例如先加可空列或新表），等新代码稳定后再在后续迁移中收缩；迁移和发布之间尤其要保证旧代码仍能运行。重大破坏性变更前先导出备份：
 
 ```sh
-npx wrangler d1 export liv822-hongzhong-mahjong-db --remote --output backup-before-change.sql
+npx wrangler d1 export hongzhong-mahjong --remote --output backup-before-change.sql
 ```
 
 `backup-*.sql` 已加入 `.gitignore`：导出文件包含房间状态和座位凭据，不要提交或公开发送。若迁移成功但后续发布失败，修复并重试 Cloudflare 构建即可：已迁移步骤会跳过。若 Pages 需要回退，在 Cloudflare 的 Pages 部署记录中回滚到上一版本；需要恢复数据时使用 D1 Time Travel 或事先导出的备份。
