@@ -21,22 +21,136 @@
 推荐 Node.js 24 或更新版本。项目内含画面及配音资源，无需额外下载模型。在线版的牌桌背景、头像和配音分开缓存。以下命令在源码根目录执行。
 
 ```sh
-node scripts/compose.cjs index.html
-bash scripts/build.sh
-node scripts/validate-artifact.mjs
+npm install
+npm run build
 node local.mjs
 ```
 
 打开 http://127.0.0.1:5196/ 。本地数据库运行在内存里，关闭进程后测试房间消失。要模拟好友入座，可以在另一个浏览器配置中打开同一份邀请。直接打开 index.html 可离线玩单机版，联机入口指向线上游戏。
 
+要在本地运行与 Pages 相同的 `_worker.js` 环境，可使用本地 D1：
+
+```sh
+npm run build:pages
+npm run db:migrate:local
+npm run pages:dev
+```
+
+Wrangler 默认监听 http://localhost:8788/，数据写入已忽略的 `.wrangler/state/`。`wrangler.toml` 中的全零 `database_id` 只用于这种本地模式，不能用于部署。
+
 ## 部署到 Cloudflare Pages
 
-1. 在 Cloudflare 新建一个 D1 数据库。首次部署时，在空数据库中执行 [建表脚本](drizzle/0000_rooms.sql)。
-2. 在 Pages 中连接此仓库，选择 `main` 分支，构建命令填 `node scripts/pages.cjs`，输出目录填 `pages-dist`，无需选择框架。
-3. 在 Pages 项目的「设置 → 绑定」中添加 D1 数据库，变量名填 `DB`。保存绑定后重新部署。
-4. 在 HTTPS 域名的 `/#friends` 页面创建房间，用另一台设备打开该房间的邀请确认能入座。
+仓库包含 `wrangler.toml`、`drizzle/` 迁移和 [GitHub Actions 工作流](.github/workflows/deploy-pages.yml)。**推荐使用 GitHub Actions 直传 Pages**：每次 push 到 `main`，或手动运行 Actions 中的 `Deploy Cloudflare Pages`，会按以下顺序执行：
 
-也可在本地运行 `node scripts/pages.cjs`，将 `pages-dist/` 目录里的内容直接上传到 Pages。压缩包根目录应包含 `index.html`、`media/`、`_worker.js`、`_routes.json` 和 `_headers`。建表 SQL 单独在 D1 执行。
+1. 检查 `wrangler.toml`、D1 ID 和 GitHub Secrets 是否已配置。
+2. `npm ci`，运行全部回归测试，再生成并校验 `pages-dist/`。
+3. 对远端 D1 执行 `wrangler d1 migrations apply DB --remote --force`，只应用尚未记录的 `drizzle/*.sql`。
+4. 用 `wrangler pages deploy` 上传 Pages；`wrangler.toml` 同时声明 Pages 的 `DB` D1 绑定。
+
+任一步失败都会停止，迁移失败时不会继续发布。并发组 `cloudflare-pages-production` 会把生产部署排队，避免两次迁移或部署同时进行。工作流只在 `main` 上运行，其他分支和 PR 不会读取生产密钥或触碰生产 D1。
+
+> 不要同时启用「Cloudflare Pages 连接 Git 仓库」和本 GitHub Actions 工作流，否则每次 push 会触发两条自动部署。下面按 Direct Upload 项目说明。
+
+默认资源名如下；如需改名，同时修改 `wrangler.toml` 的 `name` / `database_name`，并在创建命令中使用同样的名称：
+
+| 资源 | 默认名称 |
+| --- | --- |
+| Cloudflare Pages 项目 | `liv822-hongzhong-mahjong` |
+| D1 数据库 | `liv822-hongzhong-mahjong-db` |
+
+### 一次性配置
+
+以下命令在本机项目根目录执行。Wrangler 已作为项目的开发依赖安装，版本在 [package.json](package.json) 中固定。
+
+1. **登录 Cloudflare 并创建 D1**
+
+   ```sh
+   npm install
+   npx wrangler login
+   npx wrangler d1 create liv822-hongzhong-mahjong-db --location apac
+   ```
+
+   把命令返回的 `database_id` 填入 [wrangler.toml](wrangler.toml)，替换全零 UUID。`--location apac` 适合亚太访问，可按主要用户所在地改用 `wnam`、`weur` 等；位置提示创建后不能直接改。如果名称已被占用，换一个名字并同步修改 `wrangler.toml` 的 `database_name`。
+
+2. **创建 Pages 项目**
+
+   ```sh
+   npx wrangler pages project create liv822-hongzhong-mahjong --production-branch main
+   ```
+
+   在 Cloudflare 控制台选择 Direct Upload 创建也可以。若项目已经存在则跳过；如果已有项目连接了 Git 自动构建，建议新建一个 Direct Upload 项目，或停用那套 Git 自动部署，避免重复发布和迁移竞争。
+
+3. **添加 GitHub Actions Secrets**
+
+   在 GitHub 仓库的 `Settings → Secrets and variables → Actions` 新建两个 Repository secret：
+
+   - `CLOUDFLARE_API_TOKEN`：Cloudflare 控制台 `My Profile → API Tokens → Create Token → Custom token`。给予目标账号的 **Cloudflare Pages: Edit** 和 **D1: Edit** 权限即可（API 权限名分别为 Pages Write、D1 Write）。
+   - `CLOUDFLARE_ACCOUNT_ID`：Cloudflare 控制台账号首页可看到的 Account ID，也可运行 `npx wrangler whoami` 查看。
+
+   只需 Repository secrets，不需要把 ID、Token 写进仓库。
+
+4. **推送配置，触发首次部署**
+
+   提交 `wrangler.toml`（其中是实际的 D1 ID）及工作流改动后 push 到 `main`。也可以在 GitHub 的 `Actions → Deploy Cloudflare Pages → Run workflow` 手动运行。
+
+   首次运行会在空 D1 上自动创建 `d1_migrations`、`rooms` 和 `expiry_idx`；**不要先手动执行 `drizzle/0000_rooms.sql`**。以后无需在控制台手动建表。
+
+5. **验证**
+
+   工作流变绿后，打开 `https://liv822-hongzhong-mahjong.pages.dev/#friends`，创建房间并用另一台设备加入。D1 中应能看到 `rooms`、`d1_migrations` 表。也可在已登录 Cloudflare 的本机执行：
+
+   ```sh
+   npx wrangler d1 migrations list DB --remote
+   npx wrangler d1 execute DB --remote --command "SELECT name, applied_at FROM d1_migrations;"
+   ```
+
+### 后续升级数据库
+
+每次结构变更新增一个按顺序编号的 SQL 文件，例如：
+
+```sh
+npx wrangler d1 migrations create DB add_saved_game
+```
+
+编辑新生成的 `drizzle/0001_*.sql` 后，先在本地验证，再提交并 push 到 `main`：
+
+```sh
+npm run db:migrate:local
+npm run db:migrate:remote   # 可选：立即验证远端迁移；CI 会再检查，已应用的迁移不会重复执行
+git add drizzle
+git commit -m "db: add saved game"
+git push origin main
+```
+
+工作流会按文件名顺序应用尚未执行的迁移，并在成功后继续发布。迁移由 Cloudflare 的 `d1_migrations` 表记录，**不要修改或重命名已经应用的迁移文件**，应追加新文件。
+
+数据库迁移是前向的，代码回滚不会自动回滚 D1。因此迁移应先做向后兼容的扩张（例如先加可空列或新表），等新代码稳定后再在后续迁移中收缩；迁移和发布之间尤其要保证旧代码仍能运行。重大破坏性变更前先导出备份：
+
+```sh
+npx wrangler d1 export liv822-hongzhong-mahjong-db --remote --output backup-before-change.sql
+```
+
+`backup-*.sql` 已加入 `.gitignore`：导出文件包含房间状态和座位凭据，不要提交或公开发送。若迁移成功但 Pages 发布失败，修复后重新运行工作流即可：已迁移步骤会跳过，Pages 会重试。若 Pages 需要回退，在 Cloudflare 的 Pages 部署记录中回滚到上一版本；需要恢复数据时使用 D1 Time Travel 或事先导出的备份。
+
+### 已经手动建过表的 D1
+
+如果旧部署已按之前的说明手动执行过 `drizzle/0000_rooms.sql`，`d1_migrations` 不会自动知道这张表已经存在。启用工作流前，只对这样的旧库执行一次基线登记：
+
+```sh
+npx wrangler d1 execute DB --remote --command "CREATE TABLE IF NOT EXISTS d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL); INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0000_rooms.sql');"
+```
+
+全新的 D1 不要执行这段。基线登记后运行一次 `npx wrangler d1 migrations list DB --remote`，应不再列出 `0000_rooms.sql`。
+
+### 本地直传与回退
+
+登录 Cloudflare 后也可以在本机手动构建并上传 Pages：
+
+```sh
+npm run build:pages
+npx wrangler d1 migrations apply DB --remote
+npm run pages:deploy
+```
 
 Pages 版使用当前域名生成邀请，只有 `/api/*` 走服务端。更换域名时，原域名的浏览器存档和座位凭据不会自动迁移。服务端的房间数据归对应的 D1 数据库所有。
 

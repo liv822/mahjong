@@ -16,3 +16,5 @@ __pycache__/
 /pages-dist/
 /outputs/
 /knocks2.wav
+/backups/
+/backup-*.sql
