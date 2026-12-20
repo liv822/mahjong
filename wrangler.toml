@@ -7,6 +7,6 @@ compatibility_date = "2026-12-20"
 binding = "DB"
 database_name = "liv822-hongzhong-mahjong-db"
 # 创建 D1 后，将这里替换为 `wrangler d1 create` 返回的 database_id。
-# 全零 UUID 仅供本地 wrangler pages dev 使用，GitHub Actions 会拒绝部署。
+# 全零 UUID 仅供本地 wrangler pages dev 使用，Cloudflare 构建会拒绝部署。
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "drizzle"

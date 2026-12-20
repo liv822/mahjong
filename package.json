@@ -9,6 +9,7 @@
   "scripts": {
     "build": "node scripts/compose.cjs index.html && bash scripts/build.sh && node scripts/validate-artifact.mjs",
     "build:pages": "node scripts/pages.cjs && node scripts/validate-pages.mjs",
+    "build:cloudflare": "npm run check:cloudflare && npm run build && npm test && npm run build:pages && node scripts/migrate-pages.mjs",
     "check:cloudflare": "node scripts/check-cloudflare-config.mjs",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",

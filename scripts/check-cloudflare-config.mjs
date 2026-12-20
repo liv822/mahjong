@@ -43,10 +43,18 @@ if (!migrationsDir) {
   if (!files.length) errors.push(`迁移目录 ${migrationsDir} 中没有 .sql 文件`);
 }
 
-if (process.argv.includes("--auth")) {
-  for (const name of ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]) {
-    if (!process.env[name]?.trim()) {
-      errors.push(`GitHub Actions secret 缺少 ${name}`);
+// Cloudflare Pages 的构建环境会设置 CF_PAGES=1 和 CF_PAGES_BRANCH。
+// 只有生产分支可以执行远端迁移；预览构建会主动失败，避免误改生产 D1。
+if (process.env.CF_PAGES === "1") {
+  if (process.env.CF_PAGES_BRANCH !== "main") {
+    errors.push(
+      `Cloudflare Pages 预览构建（${process.env.CF_PAGES_BRANCH || "未知分支"}）已禁用；请把 Branch control 的 Preview branch control 设为 None`,
+    );
+  } else {
+    for (const name of ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]) {
+      if (!process.env[name]?.trim()) {
+        errors.push(`Cloudflare Pages 生产环境变量缺少 ${name}`);
+      }
     }
   }
 }
